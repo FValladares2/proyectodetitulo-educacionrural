@@ -85,6 +85,16 @@ const calificarEntrega = (id_tarea, id_usuario, calificacion) =>
     mensajeError: 'No se pudo guardar la calificación.',
   })
 
+// --- reporte de notas (docentes) ---
+
+// { asignatura, organizacion, docentes, generado_en, tareas, estudiantes, entregas };
+// con `id_tarea`, solo esa tarea y quienes no integran la asignatura pero la entregaron
+const fetchCalificaciones = (id_asignatura, { id_tarea, signal } = {}) =>
+  apiFetch(
+    `/api/tarea/asignatura/${id_asignatura}/calificaciones${id_tarea ? `?id_tarea=${id_tarea}` : ''}`,
+    { signal, mensajeError: 'No se pudieron obtener las calificaciones.' },
+  )
+
 export {
   fetchTareasByAsignatura,
   fetchTarea,
@@ -97,4 +107,5 @@ export {
   retirarEntrega,
   fetchEntregas,
   calificarEntrega,
+  fetchCalificaciones,
 }

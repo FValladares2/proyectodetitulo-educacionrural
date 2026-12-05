@@ -2,7 +2,7 @@
   "name": "project-gps-backend",
   "version": "0.1.0",
   "private": true,
-  "description": "Express backend for the Proyecto GPS frontend",
+  "description": "Backend de la plataforma educativa para zonas rurales (proyecto de título)",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

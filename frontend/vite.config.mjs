@@ -20,6 +20,9 @@ const pwa = VitePWA({
   manifest: false, // se mantiene public/manifest.json
   workbox: {
     globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+    // el generador de PDF (~1,8 MB, solo lo usan los docentes) no se descarga al instalar: se
+    // guarda la primera vez que se genera un reporte (ver runtimeCaching)
+    globIgnores: ['**/react-pdf*.js'],
     maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
     cleanupOutdatedCaches: true,
     // Workbox dentro de sw.js: si se carga aparte, los manejadores de fetch se registran
@@ -29,6 +32,17 @@ const pwa = VitePWA({
     navigateFallback: 'index.html',
     navigateFallbackDenylist: [/^\/api\//],
     runtimeCaching: [
+      {
+        urlPattern: ({ url, request }) =>
+          request.method === 'GET' && /\/assets\/react-pdf[^/]*\.js$/.test(url.pathname),
+        handler: 'CacheFirst',
+        options: {
+          cacheName: 'educacionrural-generador-pdf-v1',
+          // el nombre lleva un hash: una versión nueva reemplaza a la anterior
+          expiration: { maxEntries: 2, purgeOnQuotaError: true },
+          cacheableResponse: { statuses: [200] },
+        },
+      },
       {
         urlPattern: ({ url, request }) =>
           request.method === 'GET' &&

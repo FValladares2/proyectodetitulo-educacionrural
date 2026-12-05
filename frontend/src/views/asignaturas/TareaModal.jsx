@@ -15,6 +15,7 @@ import { useEffect, useRef, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 import { useNavigate } from 'react-router-dom'
 import IconoRecurso from 'src/components/recursos/IconoRecurso'
+import { useDescargaNotas } from 'src/components/reportes/descargarReporteNotas'
 import { formatearFecha, insigniaTarea } from 'src/components/tareas/tareaFechas'
 import { descargarRecurso, eliminarRecurso, formatearTamano } from 'src/services/recursoServices'
 import {
@@ -230,6 +231,7 @@ const GestionDocente = ({ tarea, resumen, idAsignatura, soloLectura, onEditar, o
   const [confirmando, setConfirmando] = useState(false)
   const [error, setError] = useState('')
   const [eliminando, setEliminando] = useState(false)
+  const notas = useDescargaNotas(idAsignatura, tarea._id)
   const totalEntregas = resumen?.entregas ?? 0
 
   const handleEliminar = async () => {
@@ -247,6 +249,7 @@ const GestionDocente = ({ tarea, resumen, idAsignatura, soloLectura, onEditar, o
   return (
     <div className="tarea-gestion">
       {error && <CAlert color="danger">{error}</CAlert>}
+      {notas.error && <CAlert color="danger">{notas.error}</CAlert>}
       <p className="mb-3">
         <strong>{totalEntregas}</strong>{' '}
         {totalEntregas === 1 ? 'entrega recibida' : 'entregas recibidas'}
@@ -261,6 +264,15 @@ const GestionDocente = ({ tarea, resumen, idAsignatura, soloLectura, onEditar, o
           }
         >
           Revisar entregas
+        </CButton>
+        <CButton
+          color="secondary"
+          variant="outline"
+          onClick={notas.descargar}
+          disabled={notas.descargando}
+        >
+          {notas.descargando && <CSpinner size="sm" className="me-2" />}
+          Descargar notas
         </CButton>
         {/* en una asignatura inactiva se puede revisar y calificar, pero no editar ni eliminar */}
         {!soloLectura && (

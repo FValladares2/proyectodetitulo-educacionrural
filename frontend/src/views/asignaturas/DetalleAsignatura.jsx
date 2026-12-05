@@ -1,5 +1,12 @@
 import { CCard, CCardHeader, CCardBody, CSpinner, CButton, CCol, CRow, CBadge } from '@coreui/react'
-import { cilMenu, cilPeople, cilFolder, cilPencil, cilSettings } from '@coreui/icons'
+import {
+  cilCloudDownload,
+  cilFolder,
+  cilMenu,
+  cilPencil,
+  cilPeople,
+  cilSettings,
+} from '@coreui/icons'
 import CIcon from '@coreui/icons-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import EditorAsignatura from './EditorAsignatura'
@@ -16,6 +23,7 @@ import {
 import { fetchRecursosByAsignatura } from '../../services/recursoServices'
 import { fetchTareasByAsignatura } from '../../services/tareaServices'
 import TareaFormModal from 'src/components/tareas/TareaFormModal'
+import { useDescargaNotas } from 'src/components/reportes/descargarReporteNotas'
 import SidebarAsignatura from './SidebarAsignatura'
 import { createHeadingIdFactory, extractHeadings } from './markdownUtils'
 import ImagenMarkdown from './ImagenMarkdown'
@@ -32,6 +40,8 @@ const DetalleAsignatura = () => {
   const [guardando, setGuardando] = useState(false)
   const [error, setError] = useState('')
   const [mobileSidebarVisible, setMobileSidebarVisible] = useState(false)
+  // reporte PDF con las notas de todas las tareas (solo docentes)
+  const notas = useDescargaNotas(id)
   // metadatos de los recursos, para los íconos y nombres de los enlaces de descarga
   const [recursosCargados, setRecursosCargados] = useState({
     asignaturaId: null,
@@ -307,6 +317,15 @@ const DetalleAsignatura = () => {
                               to: '/asignaturas/' + id + '/configuracion',
                               icon: cilSettings,
                             },
+                            {
+                              name: notas.descargando ? 'Generando PDF...' : 'Descargar notas',
+                              icon: cilCloudDownload,
+                              onClick: (event) => {
+                                event.preventDefault()
+                                setMobileSidebarVisible(false)
+                                notas.descargar()
+                              },
+                            },
                           ]
                         : []),
                     ]}
@@ -388,6 +407,7 @@ const DetalleAsignatura = () => {
 
                   <CCardBody>
                     {error && <p className="text-danger mb-3">{error}</p>}
+                    {notas.error && <p className="text-danger mb-3">{notas.error}</p>}
                     {editando ? (
                       <EditorAsignatura
                         asignatura={asignatura}

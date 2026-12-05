@@ -1,6 +1,8 @@
 const express = require('express')
 const router = express.Router()
 const asignServices = require('../../services/asignServices')
+const orgServices = require('../../services/orgServices')
+const userServices = require('../../services/userServices')
 const recursoServices = require('../../services/recursoServices')
 const tareaServices = require('../../services/tareaServices')
 const { ACCIONES, registrarActividad } = require('../../services/actividadServices')
@@ -135,6 +137,73 @@ router.get('/api/tarea/asignatura/:id_asignatura', authenticate, async (req, res
     } catch (error) {
         console.error('Error al listar las tareas:', error)
         res.status(500).json({ message: 'No se pudieron obtener las tareas.' })
+    }
+})
+
+/**
+ * Datos del reporte de notas, solo para docentes: las tareas (o solo `?id_tarea=`), los
+ * estudiantes y la calificación de cada entrega. Incluye a quienes ya no integran la asignatura
+ * pero conservan entregas (`integrante: false`); un estudiante sin entrega no aparece en
+ * `entregas`, y una entrega sin calificar tiene `calificacion: null`.
+ */
+router.get('/api/tarea/asignatura/:id_asignatura/calificaciones', authenticate, async (req, res) => {
+    try {
+        const { id_asignatura } = req.params
+        const { id_tarea } = req.query
+        if (!ObjectId.isValid(id_asignatura) || (id_tarea !== undefined && !ObjectId.isValid(id_tarea))) {
+            return res.status(400).json({ message: 'Parámetros inválidos.' })
+        }
+        const asignatura = await asignServices.getClassById(id_asignatura)
+        if (!asignatura) {
+            return res.status(404).json({ message: 'Asignatura no encontrada.' })
+        }
+        if (!await asignServices.findDocenteInAsign(id_asignatura, req.user._id)) {
+            return res.status(403).json({ message: 'Solo los docentes de la asignatura pueden ver sus calificaciones.' })
+        }
+
+        let tareas = await tareaServices.listarTareasPorAsignatura(id_asignatura)
+        if (id_tarea !== undefined) {
+            tareas = tareas.filter((t) => String(t._id) === String(id_tarea))
+            if (tareas.length === 0) {
+                return res.status(404).json({ message: 'Tarea no encontrada.' })
+            }
+        }
+        tareas.sort((a, b) => a.apertura - b.apertura)
+
+        const entregas = await tareaServices.listarCalificaciones(tareas.map((t) => t._id))
+
+        // estudiantes actuales y quienes dejaron la asignatura pero tienen entregas
+        const actuales = new Set(estudiantesDe(asignatura).map(String))
+        const ids = new Map(estudiantesDe(asignatura).map((idUsuario) => [String(idUsuario), idUsuario]))
+        entregas.forEach((e) => ids.has(String(e.id_usuario)) || ids.set(String(e.id_usuario), e.id_usuario))
+
+        const [usuarios, docentes, organizacion] = await Promise.all([
+            userServices.getUserBatchBasicInfo([...ids.values()]),
+            userServices.getUserBatchBasicInfo(asignatura.docentes || []),
+            asignatura.id_organizacion ? orgServices.getOrgById(asignatura.id_organizacion) : null,
+        ])
+        const porId = new Map((usuarios || []).map((u) => [String(u._id), u]))
+        const estudiantes = [...ids.keys()]
+            .map((id) => ({
+                _id: id,
+                nombre: porId.get(id)?.nombre ?? 'Usuario eliminado',
+                correo: porId.get(id)?.correo ?? '',
+                integrante: actuales.has(id),
+            }))
+            .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es', { sensitivity: 'base' }))
+
+        res.status(200).json({
+            asignatura: { _id: asignatura._id, nombre: asignatura.nombre },
+            organizacion: organizacion ? { _id: organizacion._id, nombre: organizacion.nombre } : null,
+            docentes: (docentes || []).map((d) => d.nombre).sort((a, b) => a.localeCompare(b, 'es')),
+            generado_en: new Date(),
+            tareas: tareas.map(({ _id, titulo, apertura, limite }) => ({ _id, titulo, apertura, limite })),
+            estudiantes,
+            entregas,
+        })
+    } catch (error) {
+        console.error('Error al obtener las calificaciones:', error)
+        res.status(500).json({ message: 'No se pudieron obtener las calificaciones.' })
     }
 })
 

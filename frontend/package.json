@@ -1,17 +1,9 @@
 {
-  "name": "@coreui/coreui-free-react-admin-template",
-  "version": "5.7.0",
-  "description": "CoreUI Free React Admin Template",
-  "homepage": ".",
-  "bugs": {
-    "url": "https://github.com/coreui/coreui-free-react-admin-template/issues"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git@github.com:coreui/coreui-free-react-admin-template.git"
-  },
-  "license": "MIT",
-  "author": "The CoreUI Team (https://github.com/orgs/coreui/people)",
+  "name": "educacionrural-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Frontend de la plataforma educativa para zonas rurales (proyecto de título)",
+  "author": "Felipe Valladares",
   "scripts": {
     "build": "vite build",
     "lint": "eslint",
@@ -29,6 +21,7 @@
     "@cubone/react-file-manager": "^1.35.0",
     "@mdxeditor/editor": "^4.3.1",
     "@popperjs/core": "^2.11.8",
+    "@react-pdf/renderer": "4.9.2",
     "chart.js": "^4.5.1",
     "classnames": "^2.5.1",
     "core-js": "^3.50.0",

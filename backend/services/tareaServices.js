@@ -225,6 +225,15 @@ const calificarEntrega = async (id_tarea, id_usuario, { calificacion, comentario
     return null
 }
 
+// calificación y fecha de envío de las entregas de varias tareas, para el reporte de notas
+const listarCalificaciones = async (ids_tarea) => {
+    if (!isMongoConnected() || !collections.entregas || ids_tarea.length === 0) return []
+    return collections.entregas
+        .find({ id_tarea: { $in: ids_tarea.map(aObjectId) } })
+        .project({ _id: 0, id_tarea: 1, id_usuario: 1, enviada_en: 1, calificacion: 1, comentario: 1 })
+        .toArray()
+}
+
 // --- reglas de entrega, compartidas por las rutas de tareas y de recursos ---
 
 /**
@@ -285,4 +294,5 @@ module.exports = {
     eliminarEntrega,
     listarEntregas,
     calificarEntrega,
+    listarCalificaciones,
 }

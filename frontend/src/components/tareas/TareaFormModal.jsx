@@ -11,11 +11,12 @@ import {
   CModalFooter,
   CModalHeader,
   CModalTitle,
+  CPopover,
   CRow,
   CSpinner,
 } from '@coreui/react'
 import PropTypes from 'prop-types'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { actualizarTarea, crearTarea } from 'src/services/tareaServices'
 import { aInputLocal, desdeInputLocal } from './tareaFechas'
 
@@ -40,6 +41,17 @@ const formularioInicial = (tarea) => {
   }
 }
 
+const rangoValido = ({ apertura, limite }) =>
+  !apertura || !limite || desdeInputLocal(apertura) < desdeInputLocal(limite)
+
+const MENSAJES_FECHA = {
+  apertura: 'La apertura debe ser anterior al límite de entrega.',
+  limite: 'El límite de entrega debe ser posterior a la apertura.',
+}
+
+// espera antes de avisar mientras se escribe la fecha, que cambia segmento por segmento
+const ESPERA_AVISO_MS = 700
+
 /**
  * Formulario para crear una tarea (sin `tarea`) o editarla. La tarea se guarda en el servidor
  * al confirmar, y `onGuardada` recibe la tarea resultante.
@@ -48,6 +60,10 @@ const TareaFormModal = ({ visible, onClose, idAsignatura, tarea = null, onGuarda
   const [form, setForm] = useState(() => formularioInicial(tarea))
   const [guardando, setGuardando] = useState(false)
   const [error, setError] = useState('')
+  // campo junto al que se muestra el aviso de rango inválido; null si no hay aviso
+  const [avisoFecha, setAvisoFecha] = useState(null)
+  // último campo de fecha editado: ahí aparece el aviso si el rango queda inválido
+  const [ultimoCampoFecha, setUltimoCampoFecha] = useState('limite')
 
   // el formulario se reinicia cada vez que se abre
   const [visiblePrevio, setVisiblePrevio] = useState(visible)
@@ -56,10 +72,31 @@ const TareaFormModal = ({ visible, onClose, idAsignatura, tarea = null, onGuarda
     if (visible) {
       setForm(formularioInicial(tarea))
       setError('')
+      setAvisoFecha(null)
     }
   }
 
   const cambiar = (campo) => (event) => setForm((f) => ({ ...f, [campo]: event.target.value }))
+
+  const rangoInvalido = !rangoValido(form)
+
+  const cambiarFecha = (campo) => (event) => {
+    const siguiente = { ...form, [campo]: event.target.value }
+    setUltimoCampoFecha(campo)
+    setForm(siguiente)
+    if (rangoValido(siguiente)) setAvisoFecha(null)
+  }
+
+  const revisarFecha = (campo) => () => {
+    if (rangoInvalido) setAvisoFecha(campo)
+  }
+
+  // también avisa sin salir del campo (p. ej. al elegir en el calendario), tras una pausa
+  useEffect(() => {
+    if (!visible || !rangoInvalido) return undefined
+    const espera = setTimeout(() => setAvisoFecha(ultimoCampoFecha), ESPERA_AVISO_MS)
+    return () => clearTimeout(espera)
+  }, [visible, rangoInvalido, ultimoCampoFecha, form.apertura, form.limite])
 
   const handleSubmit = async (event) => {
     event.preventDefault()
@@ -67,8 +104,12 @@ const TareaFormModal = ({ visible, onClose, idAsignatura, tarea = null, onGuarda
       setError('El título es obligatorio.')
       return
     }
-    if (!form.apertura || !form.limite || new Date(form.apertura) >= new Date(form.limite)) {
-      setError('La apertura debe ser anterior al límite de entrega.')
+    if (!form.apertura || !form.limite) {
+      setError('La apertura y el límite de entrega son obligatorios.')
+      return
+    }
+    if (rangoInvalido) {
+      setAvisoFecha(ultimoCampoFecha)
       return
     }
 
@@ -131,23 +172,43 @@ const TareaFormModal = ({ visible, onClose, idAsignatura, tarea = null, onGuarda
           <CRow className="g-3">
             <CCol xs={12} md={6}>
               <CFormLabel htmlFor="tarea-apertura">Apertura</CFormLabel>
-              <CFormInput
-                id="tarea-apertura"
-                type="datetime-local"
-                value={form.apertura}
-                onChange={cambiar('apertura')}
-                required
-              />
+              <CPopover
+                content={MENSAJES_FECHA.apertura}
+                placement="top"
+                trigger={[]}
+                visible={avisoFecha === 'apertura'}
+              >
+                <CFormInput
+                  id="tarea-apertura"
+                  type="datetime-local"
+                  value={form.apertura}
+                  onChange={cambiarFecha('apertura')}
+                  onBlur={revisarFecha('apertura')}
+                  invalid={avisoFecha !== null}
+                  aria-invalid={avisoFecha !== null}
+                  required
+                />
+              </CPopover>
             </CCol>
             <CCol xs={12} md={6}>
               <CFormLabel htmlFor="tarea-limite">Límite de entrega</CFormLabel>
-              <CFormInput
-                id="tarea-limite"
-                type="datetime-local"
-                value={form.limite}
-                onChange={cambiar('limite')}
-                required
-              />
+              <CPopover
+                content={MENSAJES_FECHA.limite}
+                placement="top"
+                trigger={[]}
+                visible={avisoFecha === 'limite'}
+              >
+                <CFormInput
+                  id="tarea-limite"
+                  type="datetime-local"
+                  value={form.limite}
+                  onChange={cambiarFecha('limite')}
+                  onBlur={revisarFecha('limite')}
+                  invalid={avisoFecha !== null}
+                  aria-invalid={avisoFecha !== null}
+                  required
+                />
+              </CPopover>
             </CCol>
           </CRow>
           <p className="text-body-secondary small mt-2 mb-0">

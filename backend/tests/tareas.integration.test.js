@@ -198,6 +198,40 @@ describeConMongo('tareas y entregas (MongoDB real)', () => {
     expect(listaAna.body[0]).not.toHaveProperty('descripcion')
   })
 
+  test('el reporte de notas incluye a todos los estudiantes, también a quienes ya no integran', async () => {
+    const url = `/api/tarea/asignatura/${ID_ASIGNATURA}/calificaciones`
+    expect((await como('ana').get(url)).status).toBe(403)
+    expect((await como('docente').get(`${url}?id_tarea=no-valido`)).status).toBe(400)
+    expect((await como('docente').get(`${url}?id_tarea=${new mockObjectId()}`)).status).toBe(404)
+
+    // `externo` dejó la asignatura, pero su entrega (sin calificar) se conserva
+    await mongo.collections.entregas.insertOne({
+      id_tarea: new mockObjectId(abierta._id),
+      id_usuario: mockUsuarios.externo,
+      enviada_en: new Date(),
+      calificacion: null,
+      comentario: '',
+    })
+
+    const completo = await como('docente').get(url)
+    expect(completo.status).toBe(200)
+    expect(completo.body.asignatura.nombre).toBe('Ciencias')
+    expect(completo.body.docentes).toEqual(['docente'])
+    // de la apertura más antigua a la más reciente
+    expect(completo.body.tareas[0].titulo).toBe('Cerrada')
+    expect(completo.body.tareas.at(-1).titulo).toBe('Futura')
+    expect(completo.body.estudiantes).toEqual([
+      { _id: String(mockUsuarios.ana), nombre: 'ana', correo: 'ana@prueba.cl', integrante: true },
+      { _id: String(mockUsuarios.beto), nombre: 'beto', correo: 'beto@prueba.cl', integrante: true },
+      { _id: String(mockUsuarios.externo), nombre: 'externo', correo: 'externo@prueba.cl', integrante: false },
+    ])
+
+    const unaTarea = await como('docente').get(`${url}?id_tarea=${abierta._id}`)
+    expect(unaTarea.body.tareas.map((t) => t.titulo)).toEqual(['Guía 1'])
+    const notas = Object.fromEntries(unaTarea.body.entregas.map((e) => [e.id_usuario, e.calificacion]))
+    expect(notas).toEqual({ [String(mockUsuarios.ana)]: 6.5, [String(mockUsuarios.externo)]: null })
+  })
+
   test('eliminar una tarea elimina sus entregas y archivos', async () => {
     const { collections } = mongo
     const archivosDeTarea = { id_tarea: new mockObjectId(abierta._id) }

@@ -321,6 +321,17 @@ El botón **Revisar entregas** de cada tarea abre la página de revisión, donde
 
 Una entrega puede calificarse en cualquier momento después de enviada, incluso después del cierre de la tarea o si la asignatura fue archivada.
 
+### Para docentes: reporte de notas
+
+Los docentes pueden descargar las calificaciones como documento PDF de dos formas:
+
+- **Descargar notas** en la barra lateral de la asignatura genera un reporte con todas sus tareas: una fila por estudiante, una columna por tarea (identificadas como T1, T2, etc., con su título en la primera hoja) y el promedio de cada estudiante y de cada tarea.
+- **Descargar notas** en la ventana de una tarea genera el reporte de esa tarea, con la fecha de envío, la calificación y el comentario de cada estudiante.
+
+En ambos reportes, cada estudiante aparece con su nombre y correo. Cuando no hay calificación se indica **Sin entregar** o **Sin calificar**, según corresponda; estos casos no se consideran en el cálculo de los promedios. Los estudiantes que ya no integran la asignatura, pero conservan entregas, se destacan con fondo rojo y una nota.
+
+El documento se genera en el propio dispositivo, por lo que la primera descarga requiere conexión a internet; las siguientes pueden generarse sin conexión, a partir de la información consultada recientemente.
+
 ### Para estudiantes: enviar una entrega
 
 1. Abrir la tarea mientras está abierta.
