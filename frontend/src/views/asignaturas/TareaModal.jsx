@@ -29,6 +29,7 @@ import {
 import EnlaceMarkdown from './EnlaceMarkdown'
 import ImagenMarkdown from './ImagenMarkdown'
 import { urlTransform } from './recursoMarkdown'
+import remarkEditor from './remarkEditor'
 
 const componentesDescripcion = { img: ImagenMarkdown, a: EnlaceMarkdown }
 
@@ -386,7 +387,11 @@ const ContenidoTarea = ({
 
         {tarea.descripcion ? (
           <div className="asignatura-markdown mb-4">
-            <ReactMarkdown components={componentesDescripcion} urlTransform={urlTransform}>
+            <ReactMarkdown
+              remarkPlugins={[remarkEditor]}
+              components={componentesDescripcion}
+              urlTransform={urlTransform}
+            >
               {tarea.descripcion}
             </ReactMarkdown>
           </div>

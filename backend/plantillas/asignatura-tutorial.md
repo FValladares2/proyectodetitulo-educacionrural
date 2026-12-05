@@ -255,7 +255,12 @@ El botón **Adjuntar recurso descargable** permite añadir un enlace de descarga
 
 ### Enlaces a tareas
 
-El botón **Crear tarea** de la barra de herramientas crea una tarea nueva e inserta un enlace a ella en el contenido. La tarea se crea al confirmar su formulario, aunque luego no se guarden los cambios del contenido; en ese caso, sigue disponible en la lista de tareas de la asignatura. El funcionamiento de las tareas se detalla en la sección _Tareas_.
+El botón **Insertar tarea** de la barra de herramientas agrega al contenido un enlace a una tarea, mediante una de sus dos pestañas:
+
+- **Crear nueva**: crea una tarea con su formulario e inserta el enlace. La tarea se crea al confirmar el formulario, aunque luego no se guarden los cambios del contenido; en ese caso, sigue disponible en la lista de tareas de la asignatura.
+- **Elegir existente**: muestra las tareas ya creadas en la asignatura, por ejemplo desde la barra de fácil acceso, con un buscador por título. Las tareas que ya tienen un enlace en el contenido se indican con la nota _Ya está en el contenido_, aunque pueden enlazarse nuevamente.
+
+El funcionamiento de las tareas se detalla en la sección _Tareas_.
 
 ## Archivos
 
@@ -303,7 +308,7 @@ Según la hora del servidor, una tarea se encuentra en uno de tres estados:
 
 ### Para docentes: crear una tarea
 
-1. Presionar **+ Nueva** junto a la lista de tareas de la barra de fácil acceso, o usar el botón **Crear tarea** del editor.
+1. Presionar **+ Nueva** junto a la lista de tareas de la barra de fácil acceso, o usar la pestaña **Crear nueva** del botón **Insertar tarea** del editor.
 2. Completar el **Título** (obligatorio, hasta 200 caracteres) y las **Instrucciones** (opcionales, con formato de texto).
 3. Definir la **Apertura** y el **Límite de entrega**. La apertura debe ser anterior al límite.
 4. Presionar **Crear tarea**.

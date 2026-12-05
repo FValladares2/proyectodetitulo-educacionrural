@@ -8,7 +8,7 @@
 // ------------------------------------------------------------------------------
 
 :root,
-[data-coreui-theme="light"],
+[data-coreui-theme='light'],
 .light {
   // Color palette (OKLCH with hex/rgb fallbacks)
   // fondo algo más gris que las tarjetas (#fff) para que se distingan sin depender de bordes
@@ -52,7 +52,8 @@
   --sidebar-ring: oklch(0.7404 0.1635 123.4385);
 
   // Typography & Metrics
-  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-sans:
+    'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-serif: 'Source Serif 4', Georgia, serif;
   --font-mono: 'JetBrains Mono', Menlo, Monaco, monospace;
   --radius: 0.75rem;
@@ -61,11 +62,11 @@
   // Box Shadows
   --shadow-2xs: 0px 1px 3px 0px hsl(219 19.6% 20% / 0.05);
   --shadow-xs: 0px 1px 3px 0px hsl(219 19.6% 20% / 0.05);
-  --shadow-sm: 0px 1px 3px 0px hsl(219 19.6% 20% / 0.10), 0px 1px 2px -1px hsl(219 19.6% 20% / 0.10);
-  --shadow: 0px 1px 3px 0px hsl(219 19.6% 20% / 0.10), 0px 1px 2px -1px hsl(219 19.6% 20% / 0.10);
-  --shadow-md: 0px 1px 3px 0px hsl(219 19.6% 20% / 0.10), 0px 2px 4px -1px hsl(219 19.6% 20% / 0.10);
-  --shadow-lg: 0px 1px 3px 0px hsl(219 19.6% 20% / 0.10), 0px 4px 6px -1px hsl(219 19.6% 20% / 0.10);
-  --shadow-xl: 0px 1px 3px 0px hsl(219 19.6% 20% / 0.10), 0px 8px 10px -1px hsl(219 19.6% 20% / 0.10);
+  --shadow-sm: 0px 1px 3px 0px hsl(219 19.6% 20% / 0.1), 0px 1px 2px -1px hsl(219 19.6% 20% / 0.1);
+  --shadow: 0px 1px 3px 0px hsl(219 19.6% 20% / 0.1), 0px 1px 2px -1px hsl(219 19.6% 20% / 0.1);
+  --shadow-md: 0px 1px 3px 0px hsl(219 19.6% 20% / 0.1), 0px 2px 4px -1px hsl(219 19.6% 20% / 0.1);
+  --shadow-lg: 0px 1px 3px 0px hsl(219 19.6% 20% / 0.1), 0px 4px 6px -1px hsl(219 19.6% 20% / 0.1);
+  --shadow-xl: 0px 1px 3px 0px hsl(219 19.6% 20% / 0.1), 0px 8px 10px -1px hsl(219 19.6% 20% / 0.1);
   --shadow-2xl: 0px 1px 3px 0px hsl(219 19.6% 20% / 0.25);
 
   // CoreUI / Bootstrap Variable Mappings (Light)
@@ -150,7 +151,7 @@
   --cui-sidebar-footer-border-color: var(--sidebar-border);
 }
 
-[data-coreui-theme="dark"],
+[data-coreui-theme='dark'],
 .dark {
   // Dark color palette
   --background: oklch(0.2188 0.0148 248.507);
@@ -194,11 +195,11 @@
   // Dark shadows
   --shadow-2xs: 0px 1px 3px 0px hsl(216 20% 4.9% / 0.05);
   --shadow-xs: 0px 1px 3px 0px hsl(216 20% 4.9% / 0.05);
-  --shadow-sm: 0px 1px 3px 0px hsl(216 20% 4.9% / 0.10), 0px 1px 2px -1px hsl(216 20% 4.9% / 0.10);
-  --shadow: 0px 1px 3px 0px hsl(216 20% 4.9% / 0.10), 0px 1px 2px -1px hsl(216 20% 4.9% / 0.10);
-  --shadow-md: 0px 1px 3px 0px hsl(216 20% 4.9% / 0.10), 0px 2px 4px -1px hsl(216 20% 4.9% / 0.10);
-  --shadow-lg: 0px 1px 3px 0px hsl(216 20% 4.9% / 0.10), 0px 4px 6px -1px hsl(216 20% 4.9% / 0.10);
-  --shadow-xl: 0px 1px 3px 0px hsl(216 20% 4.9% / 0.10), 0px 8px 10px -1px hsl(216 20% 4.9% / 0.10);
+  --shadow-sm: 0px 1px 3px 0px hsl(216 20% 4.9% / 0.1), 0px 1px 2px -1px hsl(216 20% 4.9% / 0.1);
+  --shadow: 0px 1px 3px 0px hsl(216 20% 4.9% / 0.1), 0px 1px 2px -1px hsl(216 20% 4.9% / 0.1);
+  --shadow-md: 0px 1px 3px 0px hsl(216 20% 4.9% / 0.1), 0px 2px 4px -1px hsl(216 20% 4.9% / 0.1);
+  --shadow-lg: 0px 1px 3px 0px hsl(216 20% 4.9% / 0.1), 0px 4px 6px -1px hsl(216 20% 4.9% / 0.1);
+  --shadow-xl: 0px 1px 3px 0px hsl(216 20% 4.9% / 0.1), 0px 8px 10px -1px hsl(216 20% 4.9% / 0.1);
   --shadow-2xl: 0px 1px 3px 0px hsl(216 20% 4.9% / 0.25);
 
   // CoreUI / Bootstrap Variable Mappings (Dark)
@@ -295,7 +296,9 @@ body {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow-sm);
-  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+  transition:
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
 
   .card-header {
     background-color: transparent;
@@ -421,7 +424,9 @@ body {
   color: var(--foreground);
   border-radius: calc(var(--radius) - 2px);
   padding: 0.5rem 0.75rem;
-  transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+  transition:
+    border-color 0.15s ease-in-out,
+    box-shadow 0.15s ease-in-out;
 
   &:focus {
     background-color: var(--card);
@@ -592,7 +597,9 @@ body {
     border-radius: calc(var(--radius) - 4px);
     padding: 0.45rem 0.75rem;
     font-size: 0.875rem;
-    transition: background-color 0.12s ease-in-out, color 0.12s ease-in-out;
+    transition:
+      background-color 0.12s ease-in-out,
+      color 0.12s ease-in-out;
 
     &:hover,
     &:focus {
@@ -839,6 +846,33 @@ body {
 
   u {
     text-decoration: underline;
+  }
+
+  // listas de tareas (* [ ] / * [x]), como se ven en el editor: sin viñeta, con la casilla y
+  // las completadas tachadas
+  .contains-task-list {
+    list-style: none;
+    padding-left: 0.25rem;
+  }
+
+  .task-list-item {
+    position: relative;
+    padding-left: 1.6em;
+
+    > input[type='checkbox'] {
+      position: absolute;
+      left: 0;
+      top: 0.25em;
+      width: 1em;
+      height: 1em;
+      margin: 0;
+      accent-color: var(--cui-primary);
+    }
+
+    &:has(> input:checked) {
+      color: var(--cui-secondary-color);
+      text-decoration: line-through;
+    }
   }
 }
 
@@ -1223,7 +1257,9 @@ body {
   text-align: start;
   vertical-align: middle;
   cursor: pointer;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
 
   &:hover,
   &:focus-visible {
@@ -1413,7 +1449,7 @@ body {
 // colores categóricos en orden fijo, validados para daltonismo en claro y oscuro (los
 // adyacentes de la barra se distinguen); el gris es "otras" y la trama, la sobrecarga
 :root,
-[data-coreui-theme="light"] {
+[data-coreui-theme='light'] {
   --almacenamiento-serie-1: #2a78d6;
   --almacenamiento-serie-2: #eb6834;
   --almacenamiento-serie-3: #1baf7a;
@@ -1423,7 +1459,7 @@ body {
   --almacenamiento-otras: #898781;
 }
 
-[data-coreui-theme="dark"] {
+[data-coreui-theme='dark'] {
   --almacenamiento-serie-1: #3987e5;
   --almacenamiento-serie-2: #d95926;
   --almacenamiento-serie-3: #199e70;

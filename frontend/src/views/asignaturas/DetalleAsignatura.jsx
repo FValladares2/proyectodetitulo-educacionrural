@@ -27,6 +27,7 @@ import { useDescargaNotas } from 'src/components/reportes/descargarReporteNotas'
 import SidebarAsignatura from './SidebarAsignatura'
 import { createHeadingIdFactory, extractHeadings } from './markdownUtils'
 import ImagenMarkdown from './ImagenMarkdown'
+import remarkEditor from './remarkEditor'
 import EnlaceMarkdown from './EnlaceMarkdown'
 import { RecursosAsignaturaContext, urlTransform } from './recursoMarkdown'
 import TareaModal from './TareaModal'
@@ -116,8 +117,14 @@ const DetalleAsignatura = () => {
               : null,
             estado: tareasCargadas.estado,
             abrirTarea: setTareaAbierta,
+            recargar: () => setRecargasTareas((r) => r + 1),
           }
-        : { tareas: null, estado: 'cargando', abrirTarea: setTareaAbierta },
+        : {
+            tareas: null,
+            estado: 'cargando',
+            abrirTarea: setTareaAbierta,
+            recargar: () => setRecargasTareas((r) => r + 1),
+          },
     [tareasCargadas, id],
   )
   const recargarTareas = () => setRecargasTareas((r) => r + 1)
@@ -258,10 +265,9 @@ const DetalleAsignatura = () => {
     return () => controller.abort()
   }, [id, editando])
 
-  // al salir del editor también se recargan, por las tareas creadas desde la barra
+  // se recargan al entrar y salir del editor y con recargar() (p. ej. al crear una tarea desde
+  // la barra del editor), para que la lista, los enlaces y el selector de tareas estén al día
   useEffect(() => {
-    if (editando) return undefined
-
     const controller = new AbortController()
     fetchTareasByAsignatura(id, controller.signal)
       .then((lista) => setTareasCargadas({ asignaturaId: id, lista, estado: 'listo' }))
@@ -419,6 +425,7 @@ const DetalleAsignatura = () => {
                     ) : (
                       <div className="asignatura-markdown">
                         <ReactMarkdown
+                          remarkPlugins={[remarkEditor]}
                           rehypePlugins={[rehypeRaw]}
                           components={markdownComponents}
                           urlTransform={urlTransform}

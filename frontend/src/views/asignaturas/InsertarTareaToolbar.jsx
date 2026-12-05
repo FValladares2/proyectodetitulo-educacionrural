@@ -8,21 +8,21 @@ import {
 import PropTypes from 'prop-types'
 import { useState } from 'react'
 import { FaRegClipboard } from 'react-icons/fa6'
-import TareaFormModal from 'src/components/tareas/TareaFormModal'
+import InsertarTareaModal from './InsertarTareaModal'
 import { escaparTextoEnlace } from './markdownUtils'
 import { crearTareaHref } from './tareaMarkdown'
 
 /**
- * Botón de la barra del editor que crea una tarea e inserta su enlace [título](tarea:<id>).
- * La tarea se crea al confirmar el formulario, aunque luego no se guarde el contenido; en ese
- * caso sigue disponible en la lista de tareas de la asignatura.
+ * Botón de la barra del editor que inserta el enlace [título](tarea:<id>) de una tarea nueva o
+ * de una existente de la asignatura. Una tarea nueva se crea al confirmar el formulario, aunque
+ * luego no se guarde el contenido; en ese caso sigue disponible en la lista de tareas.
  */
 const InsertarTareaToolbar = ({ idAsignatura }) => {
   const editor = useCellValue(activeEditor$)
   const insertMarkdown = usePublisher(insertMarkdown$)
   const [visible, setVisible] = useState(false)
 
-  const handleGuardada = (tarea) => {
+  const handleInsertar = (tarea) => {
     const insertar = () =>
       insertMarkdown(`[${escaparTextoEnlace(tarea.titulo)}](${crearTareaHref(tarea._id)})`)
     // insertMarkdown$ no hace nada sin una selección, que se pierde al abrir el modal
@@ -35,14 +35,14 @@ const InsertarTareaToolbar = ({ idAsignatura }) => {
 
   return (
     <>
-      <ButtonWithTooltip title="Crear tarea" onClick={() => setVisible(true)}>
+      <ButtonWithTooltip title="Insertar tarea" onClick={() => setVisible(true)}>
         <FaRegClipboard size={18} />
       </ButtonWithTooltip>
-      <TareaFormModal
+      <InsertarTareaModal
         visible={visible}
         onClose={() => setVisible(false)}
         idAsignatura={idAsignatura}
-        onGuardada={handleGuardada}
+        onInsertar={handleInsertar}
       />
     </>
   )
