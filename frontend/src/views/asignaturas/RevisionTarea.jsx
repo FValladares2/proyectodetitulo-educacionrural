@@ -31,6 +31,11 @@ const FILTROS = [
   { valor: 'sin_calificar', texto: 'Sin calificar' },
 ]
 
+// lo que se acepta mientras se escribe: vacío, o dígitos con a lo más un separador decimal
+// (punto o coma) precedido de al menos un dígito, así "5", "5," y "5,8" pasan pero ",", "-1" o
+// texto no
+const NOTA_PARCIAL = /^(\d+([.,]\d*)?)?$/
+
 const estaCalificada = (entrega) =>
   entrega?.calificacion !== null && entrega?.calificacion !== undefined
 
@@ -127,7 +132,9 @@ const FilaEstudiante = ({ estudiante, entrega, idTarea, onCalificada }) => {
                 inputMode="decimal"
                 size="sm"
                 value={calificacion}
-                onChange={(event) => setCalificacion(event.target.value)}
+                onChange={(event) => {
+                  if (NOTA_PARCIAL.test(event.target.value)) setCalificacion(event.target.value)
+                }}
                 placeholder="Sin calificar"
                 className="mb-2"
               />
