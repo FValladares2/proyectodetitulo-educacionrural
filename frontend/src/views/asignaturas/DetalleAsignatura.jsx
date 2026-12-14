@@ -41,7 +41,7 @@ const DetalleAsignatura = () => {
   const [guardando, setGuardando] = useState(false)
   const [error, setError] = useState('')
   const [mobileSidebarVisible, setMobileSidebarVisible] = useState(false)
-  // reporte PDF con las notas de todas las tareas (solo docentes)
+  // reporte PDF de notas: de todos los estudiantes (docentes) o solo las propias (estudiantes)
   const notas = useDescargaNotas(id)
   // metadatos de los recursos, para los íconos y nombres de los enlaces de descarga
   const [recursosCargados, setRecursosCargados] = useState({
@@ -323,17 +323,23 @@ const DetalleAsignatura = () => {
                               to: '/asignaturas/' + id + '/configuracion',
                               icon: cilSettings,
                             },
-                            {
-                              name: notas.descargando ? 'Generando PDF...' : 'Descargar notas',
-                              icon: cilCloudDownload,
-                              onClick: (event) => {
-                                event.preventDefault()
-                                setMobileSidebarVisible(false)
-                                notas.descargar()
-                              },
-                            },
                           ]
                         : []),
+                      // docentes: notas de todos; estudiantes: solo las propias (lo decide el
+                      // servidor según quién consulta)
+                      {
+                        name: notas.descargando
+                          ? 'Generando PDF...'
+                          : esDocente
+                            ? 'Descargar notas'
+                            : 'Descargar mis notas',
+                        icon: cilCloudDownload,
+                        onClick: (event) => {
+                          event.preventDefault()
+                          setMobileSidebarVisible(false)
+                          notas.descargar()
+                        },
+                      },
                     ]}
                   />
                 </CCol>

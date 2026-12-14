@@ -141,10 +141,12 @@ router.get('/api/tarea/asignatura/:id_asignatura', authenticate, async (req, res
 })
 
 /**
- * Datos del reporte de notas, solo para docentes: las tareas (o solo `?id_tarea=`), los
- * estudiantes y la calificación de cada entrega. Incluye a quienes ya no integran la asignatura
- * pero conservan entregas (`integrante: false`); un estudiante sin entrega no aparece en
- * `entregas`, y una entrega sin calificar tiene `calificacion: null`.
+ * Datos del reporte de notas: las tareas (o solo `?id_tarea=`), los estudiantes y la
+ * calificación de cada entrega. Un estudiante sin entrega no aparece en `entregas`, y una entrega
+ * sin calificar tiene `calificacion: null`. `vista` indica qué recibió quien consulta:
+ * - 'docente': todos los estudiantes, incluidos quienes ya no integran la asignatura pero
+ *   conservan entregas (`integrante: false`).
+ * - 'estudiante': solo su propia fila y sus entregas.
  */
 router.get('/api/tarea/asignatura/:id_asignatura/calificaciones', authenticate, async (req, res) => {
     try {
@@ -157,8 +159,9 @@ router.get('/api/tarea/asignatura/:id_asignatura/calificaciones', authenticate, 
         if (!asignatura) {
             return res.status(404).json({ message: 'Asignatura no encontrada.' })
         }
-        if (!await asignServices.findDocenteInAsign(id_asignatura, req.user._id)) {
-            return res.status(403).json({ message: 'Solo los docentes de la asignatura pueden ver sus calificaciones.' })
+        const esDocente = Boolean(await asignServices.findDocenteInAsign(id_asignatura, req.user._id))
+        if (!esDocente && !await asignServices.findUsuarioInAsign(id_asignatura, req.user._id)) {
+            return res.status(403).json({ message: 'No tienes permisos para ver las calificaciones de esta asignatura.' })
         }
 
         let tareas = await tareaServices.listarTareasPorAsignatura(id_asignatura)
@@ -170,12 +173,22 @@ router.get('/api/tarea/asignatura/:id_asignatura/calificaciones', authenticate, 
         }
         tareas.sort((a, b) => a.apertura - b.apertura)
 
-        const entregas = await tareaServices.listarCalificaciones(tareas.map((t) => t._id))
+        const entregas = await tareaServices.listarCalificaciones(
+            tareas.map((t) => t._id),
+            esDocente ? null : req.user._id
+        )
 
-        // estudiantes actuales y quienes dejaron la asignatura pero tienen entregas
+        // docentes: estudiantes actuales y quienes dejaron la asignatura pero tienen entregas;
+        // estudiantes: solo quien consulta
         const actuales = new Set(estudiantesDe(asignatura).map(String))
-        const ids = new Map(estudiantesDe(asignatura).map((idUsuario) => [String(idUsuario), idUsuario]))
-        entregas.forEach((e) => ids.has(String(e.id_usuario)) || ids.set(String(e.id_usuario), e.id_usuario))
+        const ids = new Map()
+        if (esDocente) {
+            estudiantesDe(asignatura).forEach((idUsuario) => ids.set(String(idUsuario), idUsuario))
+            entregas.forEach((e) => ids.has(String(e.id_usuario)) || ids.set(String(e.id_usuario), e.id_usuario))
+        } else {
+            ids.set(String(req.user._id), req.user._id)
+            actuales.add(String(req.user._id))
+        }
 
         const [usuarios, docentes, organizacion] = await Promise.all([
             userServices.getUserBatchBasicInfo([...ids.values()]),
@@ -196,6 +209,7 @@ router.get('/api/tarea/asignatura/:id_asignatura/calificaciones', authenticate, 
             asignatura: { _id: asignatura._id, nombre: asignatura.nombre },
             organizacion: organizacion ? { _id: organizacion._id, nombre: organizacion.nombre } : null,
             docentes: (docentes || []).map((d) => d.nombre).sort((a, b) => a.localeCompare(b, 'es')),
+            vista: esDocente ? 'docente' : 'estudiante',
             generado_en: new Date(),
             tareas: tareas.map(({ _id, titulo, apertura, limite }) => ({ _id, titulo, apertura, limite })),
             estudiantes,

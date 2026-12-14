@@ -9,6 +9,8 @@ import { armarReporte, formatearPromedio } from './reporteNotas'
  * - Una tarea: hoja vertical con una fila por estudiante (fecha de envío, nota y comentario).
  * - Asignatura completa: hojas horizontales con una columna por tarea (T1, T2...) y el promedio
  *   de cada estudiante; sobre MAX_COLUMNAS tareas, las siguientes continúan en otra hoja.
+ * - Un estudiante (vista 'estudiante'): hoja vertical con una fila por tarea (fecha de envío,
+ *   nota y comentario) y su promedio.
  * Quienes ya no integran la asignatura se marcan con fondo rojo claro y un aviso.
  * Las fuentes estándar del PDF (Helvetica) incluyen los caracteres del español.
  */
@@ -84,11 +86,13 @@ const estilos = StyleSheet.create({
 
 // columnas de la hoja de una tarea (vertical)
 const ANCHO_TAREA = { estudiante: '34%', enviada: '19%', nota: '13%', comentario: '34%' }
+// columnas de la hoja de un estudiante (vertical); la primera es la tarea
+const ANCHO_PROPIO = { tarea: '34%', enviada: '19%', nota: '13%', comentario: '34%' }
 // columnas de la hoja de la asignatura (horizontal); las de tareas reparten el resto
 const ANCHO_ESTUDIANTE = 170
 const ANCHO_PROMEDIO = 58
 
-const Encabezado = ({ datos, tarea }) => (
+const Encabezado = ({ datos, tarea, estudiante }) => (
   <View style={estilos.encabezado}>
     {datos.organizacion?.nombre && (
       <Text style={estilos.organizacion}>{datos.organizacion.nombre}</Text>
@@ -98,6 +102,12 @@ const Encabezado = ({ datos, tarea }) => (
       {datos.asignatura.nombre}
       {tarea ? ` · ${tarea.titulo}` : ''}
     </Text>
+    {estudiante && (
+      <Text style={estilos.meta}>
+        Estudiante: {estudiante.nombre}
+        {estudiante.correo ? ` · ${estudiante.correo}` : ''}
+      </Text>
+    )}
     {tarea && (
       <Text style={estilos.meta}>
         Apertura: {formatearFecha(tarea.apertura)} · Límite: {formatearFecha(tarea.limite)}
@@ -115,6 +125,7 @@ const Encabezado = ({ datos, tarea }) => (
 Encabezado.propTypes = {
   datos: PropTypes.object.isRequired,
   tarea: PropTypes.object,
+  estudiante: PropTypes.object,
 }
 
 const Pie = ({ datos }) => (
@@ -206,6 +217,66 @@ const HojaTarea = ({ datos }) => {
 }
 
 HojaTarea.propTypes = { datos: PropTypes.object.isRequired }
+
+// --- un estudiante: sus propias notas ---
+
+const HojaEstudiante = ({ datos }) => {
+  const { filas } = armarReporte(datos)
+  const fila = filas[0]
+
+  return (
+    <Page size="A4" style={estilos.pagina}>
+      <Encabezado datos={datos} estudiante={fila} />
+      {datos.tareas.length === 0 || !fila ? (
+        <Text style={estilos.vacio}>La asignatura aún no tiene tareas.</Text>
+      ) : (
+        <>
+          <View style={estilos.tabla}>
+            <View style={[estilos.fila, estilos.filaEncabezado]} fixed>
+              <Text style={[estilos.celda, { width: ANCHO_PROPIO.tarea }]}>Tarea</Text>
+              <Text style={[estilos.celda, { width: ANCHO_PROPIO.enviada }]}>Enviada el</Text>
+              <Text style={[estilos.celda, estilos.centrada, { width: ANCHO_PROPIO.nota }]}>
+                Calificación
+              </Text>
+              <Text style={[estilos.celda, { width: ANCHO_PROPIO.comentario }]}>Comentario</Text>
+            </View>
+            {datos.tareas.map((tarea, i) => {
+              const entrega = fila.entregas[i]
+              return (
+                <View key={tarea._id} style={estilos.fila} wrap={false}>
+                  <View style={[estilos.celda, { width: ANCHO_PROPIO.tarea }]}>
+                    <Text style={estilos.nombre}>{tarea.titulo}</Text>
+                    <Text style={estilos.correo}>Límite: {formatearFecha(tarea.limite)}</Text>
+                  </View>
+                  <Text style={[estilos.celda, { width: ANCHO_PROPIO.enviada }]}>
+                    {entrega ? formatearFecha(entrega.enviada_en) : '—'}
+                  </Text>
+                  <View style={[estilos.celda, { width: ANCHO_PROPIO.nota }]}>
+                    <TextoCelda celda={fila.celdas[i]} centrada />
+                  </View>
+                  <Text style={[estilos.celda, { width: ANCHO_PROPIO.comentario }]}>
+                    {entrega?.comentario || ''}
+                  </Text>
+                </View>
+              )
+            })}
+          </View>
+          <Text style={{ marginBottom: 4 }}>
+            <Text style={estilos.negrita}>Promedio: </Text>
+            {fila.promedio === null ? 'sin calificaciones' : formatearPromedio(fila.promedio)}
+          </Text>
+          <Text style={estilos.correo}>
+            El promedio considera solo las entregas calificadas; &quot;Sin calificar&quot; y
+            &quot;Sin entregar&quot; no se incluyen en el cálculo.
+          </Text>
+        </>
+      )}
+      <Pie datos={datos} />
+    </Page>
+  )
+}
+
+HojaEstudiante.propTypes = { datos: PropTypes.object.isRequired }
 
 // --- asignatura completa ---
 
@@ -344,24 +415,35 @@ const HojasAsignatura = ({ datos }) => {
 
 HojasAsignatura.propTypes = { datos: PropTypes.object.isRequired }
 
+const tituloDocumento = (datos, tareaUnica) => {
+  const partes = ['Calificaciones', datos.asignatura.nombre]
+  if (tareaUnica) partes.push(datos.tareas[0]?.titulo)
+  if (datos.vista === 'estudiante') partes.push(datos.estudiantes[0]?.nombre)
+  return partes.filter(Boolean).join(' · ')
+}
+
 /**
- * @param datos respuesta de GET /api/tarea/asignatura/:id/calificaciones
+ * @param datos respuesta de GET /api/tarea/asignatura/:id/calificaciones; con
+ *   `vista: 'estudiante'` se genera el reporte propio del estudiante
  * @param tareaUnica true para el reporte de una tarea (hoja vertical con comentarios)
  */
-const ReporteNotasPdf = ({ datos, tareaUnica = false }) => (
-  <Document
-    title={`Calificaciones · ${datos.asignatura.nombre}${tareaUnica ? ` · ${datos.tareas[0]?.titulo}` : ''}`}
-    language="es"
-  >
-    {tareaUnica ? <HojaTarea datos={datos} /> : <HojasAsignatura datos={datos} />}
-  </Document>
-)
+const ReporteNotasPdf = ({ datos, tareaUnica = false }) => {
+  let hojas = <HojasAsignatura datos={datos} />
+  if (datos.vista === 'estudiante') hojas = <HojaEstudiante datos={datos} />
+  else if (tareaUnica) hojas = <HojaTarea datos={datos} />
+  return (
+    <Document title={tituloDocumento(datos, tareaUnica)} language="es">
+      {hojas}
+    </Document>
+  )
+}
 
 ReporteNotasPdf.propTypes = {
   datos: PropTypes.shape({
     asignatura: PropTypes.shape({ nombre: PropTypes.string }).isRequired,
     organizacion: PropTypes.shape({ nombre: PropTypes.string }),
     docentes: PropTypes.arrayOf(PropTypes.string),
+    vista: PropTypes.oneOf(['docente', 'estudiante']),
     generado_en: PropTypes.string,
     tareas: PropTypes.array.isRequired,
     estudiantes: PropTypes.array.isRequired,

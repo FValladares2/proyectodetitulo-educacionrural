@@ -54,14 +54,21 @@ const aSlug = (texto) =>
     .replace(/^-+|-+$/g, '')
     .slice(0, 60)
 
-const nombreArchivo = (datos, tarea = null) => {
+// con `estudiante`, el reporte propio de ese estudiante
+const nombreArchivo = (datos, tarea = null, estudiante = null) => {
   const fecha = new Date(datos.generado_en || Date.now())
   const dia = [
     fecha.getFullYear(),
     String(fecha.getMonth() + 1).padStart(2, '0'),
     String(fecha.getDate()).padStart(2, '0'),
   ].join('-')
-  const partes = ['notas', aSlug(datos.asignatura?.nombre), tarea && aSlug(tarea.titulo), dia]
+  const partes = [
+    'notas',
+    aSlug(datos.asignatura?.nombre),
+    tarea && aSlug(tarea.titulo),
+    estudiante && aSlug(estudiante.nombre),
+    dia,
+  ]
   return `${partes.filter(Boolean).join('_')}.pdf`
 }
 

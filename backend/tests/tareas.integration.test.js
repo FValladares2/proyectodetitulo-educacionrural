@@ -200,7 +200,7 @@ describeConMongo('tareas y entregas (MongoDB real)', () => {
 
   test('el reporte de notas incluye a todos los estudiantes, también a quienes ya no integran', async () => {
     const url = `/api/tarea/asignatura/${ID_ASIGNATURA}/calificaciones`
-    expect((await como('ana').get(url)).status).toBe(403)
+    expect((await como('externo').get(url)).status).toBe(403)
     expect((await como('docente').get(`${url}?id_tarea=no-valido`)).status).toBe(400)
     expect((await como('docente').get(`${url}?id_tarea=${new mockObjectId()}`)).status).toBe(404)
 
@@ -215,6 +215,7 @@ describeConMongo('tareas y entregas (MongoDB real)', () => {
 
     const completo = await como('docente').get(url)
     expect(completo.status).toBe(200)
+    expect(completo.body.vista).toBe('docente')
     expect(completo.body.asignatura.nombre).toBe('Ciencias')
     expect(completo.body.docentes).toEqual(['docente'])
     // de la apertura más antigua a la más reciente
@@ -230,6 +231,30 @@ describeConMongo('tareas y entregas (MongoDB real)', () => {
     expect(unaTarea.body.tareas.map((t) => t.titulo)).toEqual(['Guía 1'])
     const notas = Object.fromEntries(unaTarea.body.entregas.map((e) => [e.id_usuario, e.calificacion]))
     expect(notas).toEqual({ [String(mockUsuarios.ana)]: 6.5, [String(mockUsuarios.externo)]: null })
+  })
+
+  test('un estudiante recibe solo sus propias calificaciones', async () => {
+    const url = `/api/tarea/asignatura/${ID_ASIGNATURA}/calificaciones`
+
+    const propias = await como('ana').get(url)
+    expect(propias.status).toBe(200)
+    expect(propias.body.vista).toBe('estudiante')
+    expect(propias.body.estudiantes).toEqual([
+      { _id: String(mockUsuarios.ana), nombre: 'ana', correo: 'ana@prueba.cl', integrante: true },
+    ])
+    // todas las tareas, pero solo las entregas de ana (no las de externo ni beto)
+    expect(propias.body.tareas.length).toBeGreaterThan(1)
+    expect(propias.body.entregas.length).toBeGreaterThan(0)
+    expect(propias.body.entregas.every((e) => e.id_usuario === String(mockUsuarios.ana))).toBe(true)
+    expect(propias.body.entregas.find((e) => e.id_tarea === abierta._id)).toMatchObject({
+      calificacion: 6.5,
+      comentario: 'Buen trabajo',
+    })
+
+    // beto no entregó nada: recibe su fila sin entregas
+    const sinEntregas = await como('beto').get(url)
+    expect(sinEntregas.body.estudiantes.map((e) => e.nombre)).toEqual(['beto'])
+    expect(sinEntregas.body.entregas).toEqual([])
   })
 
   test('eliminar una tarea elimina sus entregas y archivos', async () => {

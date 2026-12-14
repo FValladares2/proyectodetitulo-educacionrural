@@ -20,7 +20,11 @@ const descargarReporteNotas = async (idAsignatura, idTarea = null) => {
   const url = URL.createObjectURL(blob)
   const enlace = document.createElement('a')
   enlace.href = url
-  enlace.download = nombreArchivo(datos, tareaUnica ? datos.tareas[0] : null)
+  enlace.download = nombreArchivo(
+    datos,
+    tareaUnica ? datos.tareas[0] : null,
+    datos.vista === 'estudiante' ? datos.estudiantes[0] : null,
+  )
   document.body.appendChild(enlace)
   enlace.click()
   enlace.remove()

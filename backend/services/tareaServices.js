@@ -225,11 +225,14 @@ const calificarEntrega = async (id_tarea, id_usuario, { calificacion, comentario
     return null
 }
 
-// calificación y fecha de envío de las entregas de varias tareas, para el reporte de notas
-const listarCalificaciones = async (ids_tarea) => {
+// calificación y fecha de envío de las entregas de varias tareas, para el reporte de notas;
+// con `id_usuario`, solo las de ese estudiante
+const listarCalificaciones = async (ids_tarea, id_usuario = null) => {
     if (!isMongoConnected() || !collections.entregas || ids_tarea.length === 0) return []
+    const filtro = { id_tarea: { $in: ids_tarea.map(aObjectId) } }
+    if (id_usuario) filtro.id_usuario = aObjectId(id_usuario)
     return collections.entregas
-        .find({ id_tarea: { $in: ids_tarea.map(aObjectId) } })
+        .find(filtro)
         .project({ _id: 0, id_tarea: 1, id_usuario: 1, enviada_en: 1, calificacion: 1, comentario: 1 })
         .toArray()
 }

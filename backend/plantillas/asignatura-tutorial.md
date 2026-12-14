@@ -351,6 +351,8 @@ Una entrega enviada no puede modificarse directamente. Mientras la tarea siga ab
 
 Cuando un docente revisa la entrega, el estudiante recibe una notificación y la calificación y el comentario se muestran en la sección **Tu entrega** de la tarea. Por privacidad, la calificación nunca se incluye en los correos electrónicos.
 
+Además, el botón **Descargar mis notas** de la barra lateral de la asignatura genera un documento PDF con todas las tareas y, para cada una, la fecha de envío, la calificación y el comentario del docente, junto con el promedio. Al igual que en los reportes de los docentes, las tareas **Sin entregar** o **Sin calificar** se indican como tales y no se consideran en el promedio. Este reporte incluye solo las calificaciones de quien lo descarga.
+
 ## Notificaciones
 
 El botón de notificaciones de la barra superior muestra un indicador con la cantidad de avisos sin leer. Al abrirlo, cada aviso conduce directamente al elemento correspondiente.
